@@ -69,9 +69,9 @@ class Point(Waypoint):
                                 euler=self._waypoint.get_orientation(),
                                 ignore_collisions=(self._ignore_collisions or
                                                    ignore_collisions),
-                                trials=100,
-                                max_configs=10,
-                                trials_per_goal=10,
+                                trials=200,
+                                max_configs=20,
+                                trials_per_goal=20,
                                 algorithm=Algos.RRTConnect)
         return path
 

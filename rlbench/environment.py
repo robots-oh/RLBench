@@ -42,7 +42,7 @@ class Environment(object):
                  obs_config: ObservationConfig = ObservationConfig(),
                  headless: bool = False,
                  static_positions: bool = False,
-                 robot_setup: str = 'panda',
+                 robot_setup: str = 'dual_panda',
                  randomize_every: RandomizeEvery = None,
                  frequency: int = 1,
                  visual_randomization_config: VisualRandomizationConfig = None,

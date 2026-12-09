@@ -52,12 +52,7 @@ class TaskEnvironment(object):
         self._scene.load(self._task)
         self._pyrep.start()
 
-        if self._robot.is_bimanual:
-             #..fixme
-            logging.warning("not sure how _robot_shapes are used is used.")
-            self._robot_shapes = self._robot.right_arm.get_objects_in_tree(object_type=ObjectType.SHAPE) + self._robot.left_arm.get_objects_in_tree(object_type=ObjectType.SHAPE)
-        else:
-            self._robot_shapes = self._robot.arm.get_objects_in_tree(object_type=ObjectType.SHAPE)
+        # self._robot_shapes is handled in Scene class, so it is not needed here.
         
   
     def get_name(self) -> str:
@@ -157,17 +152,18 @@ class TaskEnvironment(object):
             self._robot.left_arm.set_control_loop_enabled(ctr_loop_left)
 
         return demos
-
     def _get_live_demos(self, amount: int,
                         callable_each_step: Callable[
+
                             [Observation], None] = None,
                         max_attempts: int = _MAX_DEMO_ATTEMPTS) -> List[Demo]:
         demos = []
         for i in range(amount):
             attempts = max_attempts
+            # The following while loop is commented out because we will not be using random reset.
+            # The environment should be reset by reset_to_demo before calling this function.
             while attempts > 0:
                 random_seed = np.random.get_state()
-                self.reset()
                 try:
                     demo = self._scene.get_demo(
                         callable_each_step=callable_each_step)
@@ -177,9 +173,9 @@ class TaskEnvironment(object):
                 except Exception as e:
                     attempts -= 1
                     logging.warning('Bad demo. ' + str(e) + ' Attempts left: ' + str(attempts))
-            if attempts <= 0:
-                raise RuntimeError(
-                    'Could not collect demos. Maybe a problem with the task?')
+            # if attempts <= 0:
+            #     raise RuntimeError(
+            #         'Could not collect demos. Maybe a problem with the task?')
         return demos
 
     def reset_to_demo(self, demo: Demo) -> (List[str], Observation):

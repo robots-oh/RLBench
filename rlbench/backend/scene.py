@@ -60,11 +60,60 @@ class Scene(object):
         self._workspace = Shape('workspace')
         self._workspace_boundary = SpawnBoundary([self._workspace])
 
-        self.camera_sensors = {camera_name: VisionSensor(f"cam_{camera_name}") for camera_name, _ in self._obs_config.camera_configs.items()}
-        self.camera_sensors_mask = {camera_name: VisionSensor(f'cam_{camera_name}_mask') for camera_name, _ in self._obs_config.camera_configs.items()}
+        self._cam_over_shoulder_left = VisionSensor('cam_over_shoulder_left')
+        # For bimanual, wrist cameras are named differently.
+        if self.robot.is_bimanual:
+            self._cam_wrist_left = VisionSensor('cam_wrist_left')
+            self._cam_wrist_right = VisionSensor('cam_wrist_right')
+            self._cam_wrist_left_mask = VisionSensor('cam_wrist_left_mask')
+            self._cam_wrist_right_mask = VisionSensor('cam_wrist_right_mask')
+        else:
+            self._cam_wrist = VisionSensor('cam_wrist')
+            self._cam_wrist_mask = VisionSensor('cam_wrist_mask')
 
 
+
+        self._cam_over_shoulder_right = VisionSensor('cam_over_shoulder_right')
+        self._cam_overhead = VisionSensor('cam_overhead')
+        self._cam_wrist_left = VisionSensor('cam_wrist_left')
+        self._cam_wrist_right = VisionSensor('cam_wrist_right')
+        self._cam_front = VisionSensor('cam_front')
+        self._cam_over_shoulder_left_mask = VisionSensor(
+            'cam_over_shoulder_left_mask')
+        self._cam_over_shoulder_right_mask = VisionSensor(
+            'cam_over_shoulder_right_mask')
+        self._cam_overhead_mask = VisionSensor('cam_overhead_mask')
+        self._cam_wrist_left_mask = VisionSensor('cam_wrist_left_mask')
+        self._cam_wrist_right_mask = VisionSensor('cam_wrist_right_mask')
+        self._cam_front_mask = VisionSensor('cam_front_mask')
         self._has_init_task = self._has_init_episode = False
+
+        self.camera_sensors = {
+            'left_shoulder': self._cam_over_shoulder_left,
+            'right_shoulder': self._cam_over_shoulder_right,
+            'overhead': self._cam_overhead,
+            'front': self._cam_front,
+        }
+        self.camera_sensors_mask = {
+            'left_shoulder': self._cam_over_shoulder_left_mask,
+            'right_shoulder': self._cam_over_shoulder_right_mask,
+            'overhead': self._cam_overhead_mask,
+            'front': self._cam_front_mask,
+        }
+        if self.robot.is_bimanual:
+            self.camera_sensors['wrist_left'] = self._cam_wrist_left
+            self.camera_sensors['wrist_right'] = self._cam_wrist_right
+            self.camera_sensors_mask['wrist_left'] = self._cam_wrist_left_mask
+            self.camera_sensors_mask['wrist_right'] = self._cam_wrist_right_mask
+        else:
+            self.camera_sensors['wrist'] = self._cam_wrist
+            self.camera_sensors_mask['wrist'] = self._cam_wrist_mask
+
+        self._obs_config.camera_configs = {
+            name: getattr(self._obs_config, f"{name}_camera") for name in self.camera_sensors.keys()
+        }
+
+
         self._variation_index = 0
 
         # ..todo:: fixme convert to a list
@@ -89,7 +138,7 @@ class Scene(object):
         self._workspace_miny = y - np.fabs(miny) - 0.2
         self._workspace_maxy = y + maxy + 0.2
         self._workspace_minz = z
-        self._workspace_maxz = z + 1.0  # 1M above workspace
+        self._workspace_maxz = z + 2.0  # 1M above workspace
 
         self.target_workspace_check = Dummy.create()
         self._step_callback = None
